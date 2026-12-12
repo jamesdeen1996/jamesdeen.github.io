@@ -5,6 +5,8 @@ const errorMessage = document.querySelector("#quiz-error");
 const submitButton = document.querySelector("#submit-quiz");
 const retryButton = document.querySelector("#retry-quiz");
 const backToPartsButton = document.querySelector("#back-to-parts");
+const showAnswersButton = document.querySelector("#show-answers");
+let answersShown = false;
 const config = window.quizConfig ?? {
   name: "Data Architect",
   homeUrl: "data-architect-home.html",
@@ -35,6 +37,8 @@ if (questions.length > 0) {
   backToPartsButton.addEventListener("click", () => {
     window.location.href = config.homeUrl;
   });
+  showAnswersButton.hidden = false;
+  showAnswersButton.addEventListener("click", () => setAnswersShown(!answersShown));
 } else if (partNumber > 0) {
   partHeading.textContent = String(partNumber);
   document.querySelector("#quiz-intro")?.remove();
@@ -96,9 +100,41 @@ function renderQuestions() {
     feedback.className = "question-feedback";
     feedback.hidden = true;
     feedback.setAttribute("aria-live", "polite");
-    card.append(fieldset, feedback);
+    const reveal = document.createElement("div");
+    reveal.className = "answer-reveal";
+    reveal.hidden = true;
+    const revealHeading = document.createElement("strong");
+    revealHeading.textContent = `Answer${question.answers.length === 1 ? "" : "s"}: ${describeAnswers(question, question.answers)}`;
+    const revealExplanation = document.createElement("p");
+    revealExplanation.textContent = question.explanation;
+    reveal.append(revealHeading, revealExplanation);
+    card.append(fieldset, reveal, feedback);
     questionList.append(card);
   }
+}
+
+function describeAnswers(question, answerIds) {
+  return answerIds
+    .map((answerId) => {
+      const option = question.options.find((item) => item.id === answerId);
+      return `${option.id}. ${option.text}`;
+    })
+    .join("; ");
+}
+
+function setAnswersShown(shown) {
+  answersShown = shown;
+  showAnswersButton.textContent = shown ? "Hide Answer" : "Show Answer";
+  showAnswersButton.setAttribute("aria-pressed", String(shown));
+
+  questions.forEach((question, index) => {
+    const card = questionList.children[index];
+    const correctAnswers = new Set(question.answers);
+    card.querySelector(".answer-reveal").hidden = !shown;
+    for (const label of card.querySelectorAll(".answer-option")) {
+      label.classList.toggle("is-revealed", shown && correctAnswers.has(label.querySelector("input").value));
+    }
+  });
 }
 
 function showFeedback(card, question, selectedAnswers) {
@@ -120,17 +156,10 @@ function showFeedback(card, question, selectedAnswers) {
     }
   }
 
-  const describeAnswers = (answerIds) => answerIds
-    .map((answerId) => {
-      const option = question.options.find((item) => item.id === answerId);
-      return `${option.id}. ${option.text}`;
-    })
-    .join("; ");
-
   const heading = document.createElement("strong");
   heading.textContent = isCorrect
     ? "Correct"
-    : `Incorrect. Your answer${selectedAnswers.length === 1 ? "" : "s"}: ${describeAnswers(selectedAnswers)}. Correct answer${question.answers.length === 1 ? "" : "s"}: ${describeAnswers(question.answers)}.`;
+    : `Incorrect. Your answer${selectedAnswers.length === 1 ? "" : "s"}: ${describeAnswers(question, selectedAnswers)}. Correct answer${question.answers.length === 1 ? "" : "s"}: ${describeAnswers(question, question.answers)}.`;
   const explanation = document.createElement("p");
   explanation.textContent = question.explanation;
   feedback.append(heading, explanation);
@@ -152,6 +181,9 @@ function submitQuiz(event) {
     questionList.children[incompleteIndex].querySelector("input").focus();
     return;
   }
+
+  setAnswersShown(false);
+  showAnswersButton.hidden = true;
 
   let score = 0;
   const missedQuestions = [];
@@ -185,6 +217,8 @@ function resetQuiz() {
   submitButton.hidden = false;
   retryButton.hidden = true;
   backToPartsButton.hidden = true;
+  showAnswersButton.hidden = false;
+  setAnswersShown(false);
 
   for (const card of questionList.children) {
     card.classList.remove("is-correct", "is-incorrect");

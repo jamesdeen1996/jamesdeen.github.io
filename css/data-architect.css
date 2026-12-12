@@ -28,11 +28,67 @@
 }
 
 .quiz-header {
+  position: relative;
   margin-bottom: 24px;
   padding: 28px 32px;
   border-radius: 14px;
   background: #ffffff;
   box-shadow: 0 12px 32px rgba(20, 15, 54, 0.18);
+}
+
+.show-answers-button {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #0176d3;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.show-answers-button:hover {
+  background: #014486;
+}
+
+.show-answers-button[aria-pressed="true"] {
+  background: #5b556d;
+}
+
+.show-answers-button[aria-pressed="true"]:hover {
+  background: #403b4f;
+}
+
+.show-answers-button:focus-visible {
+  outline: 3px solid #78b7e8;
+  outline-offset: 3px;
+}
+
+.quiz-header:has(.show-answers-button:not([hidden])) .eyebrow {
+  padding-right: 180px;
+}
+
+.answer-option.is-revealed {
+  border-color: #16834a;
+  background: #e8f5ed;
+  color: #155c37;
+}
+
+.answer-reveal {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 9px;
+  background: #e8f5ed;
+  color: #155c37;
+  line-height: 1.6;
+}
+
+.answer-reveal p {
+  margin: 6px 0 0;
 }
 
 .eyebrow {
@@ -273,6 +329,16 @@
 
   .question-card legend {
     font-size: 17px;
+  }
+
+  .show-answers-button {
+    position: static;
+    float: right;
+    margin: 0 0 12px 12px;
+  }
+
+  .quiz-header:has(.show-answers-button:not([hidden])) .eyebrow {
+    padding-right: 0;
   }
 
   .quiz-actions {
